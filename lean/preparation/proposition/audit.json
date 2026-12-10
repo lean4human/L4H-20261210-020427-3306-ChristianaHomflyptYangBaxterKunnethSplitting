@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "For n = 0 there is one empty word even when m = 0. A positive-degree word requires a letter, so every positive-degree module for m = 0 is zero.",
+      "clause": "alphabet-scalars-and-word-modules",
+      "conclusion": "The displayed Lean type has the required degree-n free module as its source and lowers the degree by one in positive degrees.",
+      "definitions": "The zero-based index a : Fin m names the paper’s letter v_(a+1). Finitely supported polynomial-valued coefficients on functions Fin n → Fin m give the tensor word basis.",
+      "dependencies": "The ordered alphabet is from Definition 1.5 and the tensor word basis from Definition 1.7. The polynomial-ring normalization is explained on pp. 3–4.",
+      "hypotheses": "The coefficients belong to Z[t], identified with the paper’s Z[y²] by sending the indeterminate t to y².",
+      "nonvacuity": "With two letters, each word is a basis vector with unit coefficient available over the nonzero polynomial ring.",
+      "quantifiers": "The alphabet is chosen for each natural size m, and the free word module is defined in every natural degree n.",
+      "scope_and_credit": "This fixes the source’s normalized integral polynomial-ring setting. The extension to the empty alphabet contributes a tautological cover case.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Equal letters enter the first branch and are fixed. The empty alphabet has no input pair and causes no extra operator condition.",
+      "clause": "normalized-operator",
+      "conclusion": "A weakly descending pair is sent to (b,a) with coefficient one. An ascending pair is sent to the indicated two-term linear combination.",
+      "definitions": "Finsupp.single represents an output pair with its scalar coefficient. Polynomial.X is t, so the two ascending coefficients are 1−t on (a,b) and t on (b,a).",
+      "dependencies": "Definition 1.5 lists the normalized Boltzmann weights. The column-unital matrix example on p. 4 confirms which coefficients belong to each output pair.",
+      "hypotheses": "The branch test uses the natural weak alphabet order a ≥ b. Its complement in the total order is a < b.",
+      "nonvacuity": "For m = 2, the ascending pair exercises both polynomial coefficients and the descending pair exercises the single swap.",
+      "quantifiers": "Both input letters a and b range independently over Fin m for every size m.",
+      "scope_and_credit": "The two branches implement the operator used for the paper’s homology after normalization and the variable change discussed on p. 3.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The left face at the first position removes the head. The right face at the last position removes the last letter. Both operations on a one-letter word give the empty word.",
+      "clause": "left-and-right-faces",
+      "conclusion": "Each face gives a word chain one degree shorter. The reversal at rightFace changes the position index to distance from the right wall.",
+      "definitions": "leftMove crosses successively toward the left and takes Matrix.vecTail. rightMove measures the number of remaining crossings from the right, crosses toward that wall and keeps positions given by castSucc.",
+      "dependencies": "Definition 1.7 and Figure 1.1 give crossing, identity and wall-deletion rules. The zero-crossing right branch is the tuple restriction j ↦ w j.castSucc.",
+      "hypotheses": "At each crossing the normalized operator acts on the current adjacent pair in left-to-right order. The outer maps extend their actions linearly.",
+      "nonvacuity": "On words of length at least two, positions away from the relevant wall use the recursive adjacent-crossing branch.",
+      "quantifiers": "Every positive input length and each one-based position 1 through that length has a left face and a right face.",
+      "scope_and_credit": "The face convention follows the two walls in the authors’ presentation, with zero-based Lean indices for the one-based positions.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The natural-degree complex is understood as zero below zero. Lean encodes the degree-zero boundary by a zero map with natural-subtraction codomain, making commutation in that degree automatic.",
+      "clause": "alternating-differential",
+      "conclusion": "In positive degree the resulting map is the signed face difference from degree n to n−1, as in the displayed source formula.",
+      "definitions": "A zero-based face index i : Fin (n+1) has sign exponent i.val+1. The summand subtracts the right face from the left face.",
+      "dependencies": "The paper’s precubic chain construction in §1.1.1 gives the alternating difference and its chain-complex property.",
+      "hypotheses": "The two faces are the linear maps under the normalized crossing rule and the wall-deletion convention of Definition 1.7.",
+      "nonvacuity": "For a two-letter alphabet the positive-degree sum uses actual free word modules and each index has both faces specified.",
+      "quantifiers": "The map is defined in all degrees, and the positive-degree sum contains every face index once.",
+      "scope_and_credit": "This preserves both the one-based sign and the left-minus-right order used by the source authors.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The weak inequality allows a shared letter where the two blocks meet. One subset may be empty. For m = 0 only the pair of empty subsets occurs.",
+      "clause": "ordered-cover",
+      "conclusion": "Under these two hypotheses the target requires splits m A B for that specific ordered cover.",
+      "definitions": "Finset.univ is the entire finite alphabet, union is set union, and b ≤ a is the weak order written a ≥ b in the manuscript.",
+      "dependencies": "Definition 5.4 gives the covering equation, and Proposition 5.5 uses the stated weak order for the subcomplex.",
+      "hypotheses": "The implication has exactly the covering equation and the weak cross-pair inequality as its two antecedents. Overlapping covers are permitted.",
+      "nonvacuity": "The disjoint pair A = {v₂} and B = {v₁} of the two-letter alphabet is an instance of both antecedents.",
+      "quantifiers": "For each natural m the target quantifies independently over every pair A and B of finite subsets, and over every cross pair of their members for the order hypothesis.",
+      "scope_and_credit": "Proposition 5.5(3) uses a strict order for the tensor product description. The subcomplex and the chain splitting under review use the weak-order hypotheses of §5.1.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Cutoff zero allows all-B words and cutoff n allows all-A words. In degree zero the empty word satisfies the unique cutoff with both membership conditions vacuous.",
+      "clause": "block-subcomplex",
+      "conclusion": "The selected free submodules carry the restricted ambient differential and provide the codomain of the retraction in each degree.",
+      "definitions": "A cutoff i : Fin (n+1) represents the prefix length. Since positions start at zero, j.val < i.val selects the A prefix and i.val ≤ j.val selects the B suffix. Finsupp.supported spans these words.",
+      "dependencies": "Definition 5.4 specifies the membership test and Proposition 5.5(1) states the restricted-boundary property for it.",
+      "hypotheses": "The covering and weak ordering assumptions from wishpool_target_prop allow Proposition 5.5(1) to give closure under the boundary.",
+      "nonvacuity": "For A = {v₂} and B = {v₁}, the word v₂v₁ belongs to the submodule, and the basis word v₁v₂ lies outside it.",
+      "quantifiers": "For each word in each degree, there exists a cutoff, with universal membership conditions over positions before and at or after it.",
+      "scope_and_credit": "The selected basis is the A-then-B block basis from Definition 5.4. The source’s lead-in has the two labels reversed, while its definition and conjecture use this order.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The arbitrary n equation covers every positive source degree n+1. The remaining zero-degree commutation follows from the zero boundary, and retraction is required in degree zero as well.",
+      "clause": "chain-splitting",
+      "conclusion": "The two equations give a chain retraction of the inclusion, equivalent to splitting the sequence with its quotient complex. The source’s consequent homology splitting follows by taking homology.",
+      "definitions": "The subtype linear map is the inclusion. Composing it first and p second gives the identity on the supported module. Injectivity of the inclusion allows the chain-map equality to be tested in the ambient module.",
+      "dependencies": "The split exact sequence is Conjecture 5.6. The quotient notation in the frozen README uses the complex in the numerator to make the displayed chain-complex sequence degree-consistent.",
+      "hypotheses": "Proposition 5.5(1) puts the boundary of each block chain in the block submodule, so the ambient expression on the right represents the restricted boundary.",
+      "nonvacuity": "A proper block submodule occurs for a strictly ordered two-letter cover. The commuting equation adds a condition across degrees to the degreewise left inverse.",
+      "quantifiers": "For each ordered cover the existential witness is one family p indexed by every degree. The first equality is universal in degree and the second in degree and input chains.",
+      "scope_and_credit": "The seven paper authors posed the universal chain-splitting assertion. The later TrureTuring disproof has separate credit and the Lean target itself states the positive proposition.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "7bfcdb9a2dea5b9a5fb531ec5bd5a2d2be8e387c779eed87e6fcecbbf62507fb",
+  "repository": "lean4human/L4H-20261210-020427-3306-ChristianaHomflyptYangBaxterKunnethSplitting",
+  "reviewer_operation": "site-review-oh0g1u1pMgkup610oLDLb0-KRyl-2oloZKj2-VQIxDo",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen manuscript and Lean preserve the source’s normalized operator, word modules, signed face differential, ordered cover and the full Definition 5.4 cutoff range. Proposition 5.5(1) gives the restricted differential and the two retraction equations encode exactly the chain splitting asserted in Conjecture 5.6. The homology statement is a consequence of that splitting. The polynomial coefficients and the permitted empty blocks remain in scope throughout.",
+  "source_digest": "a09b7991a742efae3b65a3bb385858dd799b79cbd982188ef4d27414ad71e73a",
+  "target_id": "proposition"
+}

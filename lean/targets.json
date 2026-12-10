@@ -24,6 +24,30 @@
           "value": "链映射收缩将给出杨–巴克斯特同调的直和分解，其中一个直和项来自命题 5.5 的分块子复形。"
         }
       },
+      "review": {
+        "boundary_cases": "Fin (n+1) includes both extreme cutoffs. At degree zero the empty word belongs to the block submodule and the differential is zero. For m = 0, the degree-zero inclusion is the identity and higher modules are zero.",
+        "correspondence": {
+          "conclusion": "For every such cover there is a graded family of linear retractions that commutes with the differential, equivalently a chain splitting of the short exact sequence.",
+          "correspondence": "Fin m gives the ordered alphabet, Finsupp modules give the free word modules and supported submodules, and the ambient boundary equation expresses chain commutation after subtype inclusion.",
+          "definitions": "The normalized operator of Definition 1.5 acts on adjacent letters, Definition 1.7 gives the faces by deleting at the two walls, and Definition 5.4 specifies the block words.",
+          "hypotheses": "The alphabet is ordered, the scalars are the ambient polynomial ring Z[y²] with t standing for y², and A and B cover the alphabet with b ≤ a for every cross pair.",
+          "reviewer": "site-review-oh0g1u1pMgkup610oLDLb0-KRyl-2oloZKj2-VQIxDo",
+          "scope": "The target is the positive universal assertion of Conjecture 5.6 over Z[y²]. Its homology-splitting consequence follows from a chain splitting, and the neighboring conjectures have separate source coordinates.",
+          "source_statement": "Conjecture 5.6 on p. 18 asks for the short exact sequence of the block inclusion and its quotient to split as chain complexes."
+        },
+        "dependencies": "The precubic construction supplies the chain complex, and Proposition 5.5(1) supplies closure of its block submodule under the boundary. The target represents its maps using the imports for polynomial coefficients and finite sums.",
+        "domains": "Alphabet sizes and chain degrees are natural numbers. Words in degree n are functions from Fin n to Fin m, and Polynomial ℤ is the ring Z[t] under t = y².",
+        "evidence": {
+          "audit_sha256": "6d2538385e5b6aae13d5454593f9a9961630f5aa26dc6e1bb509108f372ca8e5",
+          "owner_pull_request": 1,
+          "proposal_sha256": "7bfcdb9a2dea5b9a5fb531ec5bd5a2d2be8e387c779eed87e6fcecbbf62507fb"
+        },
+        "nonvacuity": "Each alphabet admits A equal to the full alphabet and B empty. The strictly ordered two-letter cover also satisfies both hypotheses and gives a proper block submodule in degree two.",
+        "preparer": "site-publication-9369ff53d51e4965c8692b44558a6c31a12e5153",
+        "reviewer": "site-review-oh0g1u1pMgkup610oLDLb0-KRyl-2oloZKj2-VQIxDo",
+        "source_sha256": "a09b7991a742efae3b65a3bb385858dd799b79cbd982188ef4d27414ad71e73a",
+        "target_digest": "7e7f786c766ff3446c0c57eb61373e9e7dec992e7dc737c90ad83059c2323d1a"
+      },
       "source": {
         "authors": [
           "Anthony Christiana",
@@ -40,7 +64,7 @@
         "revision": "9369ff53d51e4965c8692b44558a6c31a12e5153",
         "sha256": "a09b7991a742efae3b65a3bb385858dd799b79cbd982188ef4d27414ad71e73a"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "7e7f786c766ff3446c0c57eb61373e9e7dec992e7dc737c90ad83059c2323d1a"
     }
   }
