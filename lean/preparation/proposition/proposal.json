@@ -1,0 +1,117 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For each $m\\ge 0$, let $X^{(m)}=\\{v_1<\\cdots<v_m\\}$ and $k=\\mathbb{Z}[t]$, where $t=y^2$. In degree $n\\ge 0$, let $C_n^m$ be the free $k$-module on length-$n$ words in $X^{(m)}$.",
+      "id": "alphabet-scalars-and-word-modules",
+      "lean_fragment": "((Fin n → Fin m) →₀ Polynomial ℤ) →ₗ[Polynomial ℤ] ((Fin (n-1) → Fin m) →₀ Polynomial ℤ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\nR^{(m)}(a,b)=\n\\begin{cases}\n(b,a), & a\\ge b,\\\\\n(1-t)(a,b)+t(b,a), & a<b.\n\\end{cases}\n$$",
+      "id": "normalized-operator",
+      "lean_fragment": "noncomputable def HomflyptKunneth.normalizedR (m : ℕ) (a b : Fin m) : (Fin m × Fin m) →₀ Polynomial ℤ :=\n  if a ≥ b then Finsupp.single (b, a) 1\n  else Finsupp.single (a, b) (1-Polynomial.X) + Finsupp.single (b, a) Polynomial.X",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The face $d_i^\\ell$ applies $R^{(m)}$ to adjacent pairs successively at positions $(i-1,i),\\ldots,(1,2)$ and then deletes the first letter in each summand. The face $d_i^r$ applies it successively at positions $(i,i+1),\\ldots,(n-1,n)$ and then deletes the last letter. At $i=1$ for the left face and at $i=n$ for the right face, only the deletion is performed.",
+      "id": "left-and-right-faces",
+      "lean_fragment": "noncomputable def HomflyptKunneth.leftMove {m n : ℕ} (w : (Fin (n+1) → Fin m)) (i : Fin (n+1)) :\n    (Fin n → Fin m) →₀ Polynomial ℤ :=\n  match i with\n  | ⟨0, _⟩ => Finsupp.single (Matrix.vecTail w) 1\n  | ⟨k+1, h⟩ =>\n      let j : Fin n := ⟨k, Nat.lt_of_succ_lt_succ h⟩\n      let jp : Fin (n+1) := j.castSucc\n      let jq : Fin (n+1) := j.succ\n      Finsupp.linearCombination (Polynomial ℤ) (fun ab =>\n        HomflyptKunneth.leftMove (Function.update (Function.update w j.castSucc ab.1) j.succ ab.2) j.castSucc)\n        (HomflyptKunneth.normalizedR m (w jp) (w jq))\n\nnoncomputable def HomflyptKunneth.rightMove {m n : ℕ} (w : (Fin (n+1) → Fin m)) (i : Fin (n+1)) :\n    (Fin n → Fin m) →₀ Polynomial ℤ :=\n  match i with\n  | ⟨0, _⟩ => Finsupp.single (fun j : Fin n => w j.castSucc) 1\n  | ⟨k+1, h⟩ =>\n      let j : Fin n := (⟨k, Nat.lt_of_succ_lt_succ h⟩ : Fin n).rev\n      let jp : Fin (n+1) := j.castSucc\n      let jq : Fin (n+1) := j.succ\n      let next : Fin (n+1) := ⟨k, by omega⟩\n      Finsupp.linearCombination (Polynomial ℤ) (fun ab =>\n        HomflyptKunneth.rightMove (Function.update (Function.update w j.castSucc ab.1) j.succ ab.2) next)\n        (HomflyptKunneth.normalizedR m (w jp) (w jq))\n\n/-- The left face moves position i to the left wall and deletes the first letter. -/\nnoncomputable def HomflyptKunneth.leftFace (m n : ℕ) (i : Fin (n+1)) :\n    ((Fin (n+1) → Fin m) →₀ Polynomial ℤ) →ₗ[Polynomial ℤ] ((Fin n → Fin m) →₀ Polynomial ℤ) :=\n  Finsupp.linearCombination (Polynomial ℤ) (fun w => HomflyptKunneth.leftMove w i)\n\n/-- The right face moves position i to the right wall and deletes the last letter. -/\nnoncomputable def HomflyptKunneth.rightFace (m n : ℕ) (i : Fin (n+1)) :\n    ((Fin (n+1) → Fin m) →₀ Polynomial ℤ) →ₗ[Polynomial ℤ] ((Fin n → Fin m) →₀ Polynomial ℤ) :=\n  Finsupp.linearCombination (Polynomial ℤ) (fun w => HomflyptKunneth.rightMove w i.rev)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Extend these maps $k$-linearly and set $\\partial_n=\\sum_{i=1}^n(-1)^i(d_i^\\ell-d_i^r)$ for $n\\ge1$, with $\\partial_0=0$.",
+      "id": "alternating-differential",
+      "lean_fragment": "noncomputable def HomflyptKunneth.differential : (m n : ℕ) →\n    ((Fin n → Fin m) →₀ Polynomial ℤ) →ₗ[Polynomial ℤ] ((Fin (n-1) → Fin m) →₀ Polynomial ℤ)\n  | _, 0 => 0\n  | m, n+1 => ∑ i : Fin (n+1), ((-1 : Polynomial ℤ) ^ (i.val+1)) •\n      (HomflyptKunneth.leftFace m n i - HomflyptKunneth.rightFace m n i)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every pair of subsets $A,B\\subseteq X^{(m)}$ with $A\\cup B=X^{(m)}$ and $a\\ge b$ for every $a\\in A$, $b\\in B$,",
+      "id": "ordered-cover",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (m : ℕ) (A B : Finset (Fin m)), A ∪ B = Finset.univ →\n    (∀ a ∈ A, ∀ b ∈ B, b ≤ a) → HomflyptKunneth.splits m A B",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "let $C_n^{(m,A,B)}$ be spanned by the words $(a_1,\\ldots,a_n)$ that admit a cutoff $0\\le j\\le n$ with $a_1,\\ldots,a_j\\in A$ and $a_{j+1},\\ldots,a_n\\in B$. These modules form a subcomplex with the restricted differential.",
+      "id": "block-subcomplex",
+      "lean_fragment": "def HomflyptKunneth.blockWord (m : ℕ) (A B : Finset (Fin m)) (n : ℕ) (w : Fin n → Fin m) : Prop :=\n  ∃ i : Fin (n+1), (∀ j : Fin n, j.val < i.val → w j ∈ A) ∧\n    (∀ j : Fin n, i.val ≤ j.val → w j ∈ B)\n\n/-- A linear retraction in every degree, commuting with the boundary after inclusion.\nThe second equality is the chain-map equality for the restricted differential, expressed\nin the ambient module through its injective subtype map. -/\ndef HomflyptKunneth.splits (m : ℕ) (A B : Finset (Fin m)) : Prop :=\n  ∃ p : ∀ n, ((Fin n → Fin m) →₀ Polynomial ℤ) →ₗ[Polynomial ℤ]\n      (Finsupp.supported (Polynomial ℤ) (Polynomial ℤ)\n        {w : Fin n → Fin m | HomflyptKunneth.blockWord m A B n w}),",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Does the short exact sequence\n\n$$\n0\\longrightarrow C_\\bullet^{(m,A,B)}\n\\longrightarrow C_\\bullet^m\n\\longrightarrow C_\\bullet^m/C_\\bullet^{(m,A,B)}\n\\longrightarrow 0\n$$\n\nsplit as a sequence of chain complexes for every $m$ and every such $A,B$? Equivalently, does its inclusion $\\iota$ admit a $k$-linear chain map retraction $p$ with $p_n\\iota_n=\\operatorname{id}$ in every degree?",
+      "id": "chain-splitting",
+      "lean_fragment": "def HomflyptKunneth.splits (m : ℕ) (A B : Finset (Fin m)) : Prop :=\n  ∃ p : ∀ n, ((Fin n → Fin m) →₀ Polynomial ℤ) →ₗ[Polynomial ℤ]\n      (Finsupp.supported (Polynomial ℤ) (Polynomial ℤ)\n        {w : Fin n → Fin m | HomflyptKunneth.blockWord m A B n w}),\n    (∀ n, (p n).comp\n      ((Finsupp.supported (Polynomial ℤ) (Polynomial ℤ)\n        {w : Fin n → Fin m | HomflyptKunneth.blockWord m A B n w})).subtype = LinearMap.id) ∧\n    (∀ n (c : (Fin (n+1) → Fin m) →₀ Polynomial ℤ),\n      (p n (HomflyptKunneth.differential m (n+1) c) : (Fin n → Fin m) →₀ Polynomial ℤ) =\n        HomflyptKunneth.differential m (n+1) (p (n+1) c : (Fin (n+1) → Fin m) →₀ Polynomial ℤ))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-9369ff53d51e4965c8692b44558a6c31a12e5153",
+  "reading": {
+    "en": {
+      "contribution": "The Lean proposition specifies the ordered-cover chain retraction over the polynomial ring, through the supported word submodule, a left inverse to its inclusion and commutation with the degree-lowering differential.",
+      "credit": "Anthony Christiana, Ben Clingenpeel, Huizheng Guo, Jinseok Oh, Józef H. Przytycki, Xiao Wang and Hongdae Yun pose Conjecture 5.6 in arXiv:2502.20659v1, §5.1, p. 18. The subsequent formal disproof is the fixed TrureTuring declaration HomflyptYangBaxterKunnethSplittingRefutation.result at 127a4c4469f9961df7d842b65d95551a569210a7.",
+      "motivation": "A chain retraction of the ordered block inclusion would give a direct sum on Yang–Baxter homology with the homology of the block subcomplex as a specified summand.",
+      "statement": "For each $m\\ge 0$, let $X^{(m)}=\\{v_1<\\cdots<v_m\\}$ and $k=\\mathbb{Z}[t]$, where $t=y^2$. In degree $n\\ge 0$, let $C_n^m$ be the free $k$-module on length-$n$ words in $X^{(m)}$. On a pair of letters, the normalized HOMFLYPT Yang–Baxter operator is\n\n$$\nR^{(m)}(a,b)=\n\\begin{cases}\n(b,a), & a\\ge b,\\\\\n(1-t)(a,b)+t(b,a), & a<b.\n\\end{cases}\n$$\n\nThe face $d_i^\\ell$ applies $R^{(m)}$ to adjacent pairs successively at positions $(i-1,i),\\ldots,(1,2)$ and then deletes the first letter in each summand. The face $d_i^r$ applies it successively at positions $(i,i+1),\\ldots,(n-1,n)$ and then deletes the last letter. At $i=1$ for the left face and at $i=n$ for the right face, only the deletion is performed. Extend these maps $k$-linearly and set $\\partial_n=\\sum_{i=1}^n(-1)^i(d_i^\\ell-d_i^r)$ for $n\\ge1$, with $\\partial_0=0$.\n\nFor every pair of subsets $A,B\\subseteq X^{(m)}$ with $A\\cup B=X^{(m)}$ and $a\\ge b$ for every $a\\in A$, $b\\in B$, let $C_n^{(m,A,B)}$ be spanned by the words $(a_1,\\ldots,a_n)$ that admit a cutoff $0\\le j\\le n$ with $a_1,\\ldots,a_j\\in A$ and $a_{j+1},\\ldots,a_n\\in B$. These modules form a subcomplex with the restricted differential.\n\nDoes the short exact sequence\n\n$$\n0\\longrightarrow C_\\bullet^{(m,A,B)}\n\\longrightarrow C_\\bullet^m\n\\longrightarrow C_\\bullet^m/C_\\bullet^{(m,A,B)}\n\\longrightarrow 0\n$$\n\nsplit as a sequence of chain complexes for every $m$ and every such $A,B$? Equivalently, does its inclusion $\\iota$ admit a $k$-linear chain map retraction $p$ with $p_n\\iota_n=\\operatorname{id}$ in every degree?",
+      "title": "Christiana et al., Conjecture 5.6 on splitting the HOMFLYPT Yang–Baxter Künneth subcomplex"
+    },
+    "zh": {
+      "contribution": "Lean 在整系数多项式环上刻画有序覆盖的链映射收缩，以分块字为支撑定义子模，要求逐次线性映射左逆于包含，并与降低次数的微分交换。",
+      "credit": "Anthony Christiana、Ben Clingenpeel、Huizheng Guo、Jinseok Oh、Józef H. Przytycki、Xiao Wang、Hongdae Yun 在 arXiv:2502.20659v1 第 5.1 节第 18 页提出猜想 5.6。后续形式化否证归于 TrureTuring 提交 127a4c4469f9961df7d842b65d95551a569210a7 中的固定声明 HomflyptYangBaxterKunnethSplittingRefutation.result。",
+      "motivation": "若有序分块子复形的包含存在链映射收缩，则杨–巴克斯特同调获得直和分解，其中一个指定的直和项是该分块子复形的同调。",
+      "statement": "对每个 $m\\ge0$，设 $X^{(m)}=\\{v_1<\\cdots<v_m\\}$，并取系数环 $k=\\mathbb{Z}[t]$，其中 $t=y^2$。在次数 $n\\ge0$，令 $C_n^m$ 为以 $X^{(m)}$ 中所有长度为 $n$ 的字为基的自由 $k$-模。在一对字母上，归一化的 HOMFLYPT 杨–巴克斯特算子为\n\n$$\nR^{(m)}(a,b)=\n\\begin{cases}\n(b,a), & a\\ge b,\\\\\n(1-t)(a,b)+t(b,a), & a<b.\n\\end{cases}\n$$\n\n左面映射 $d_i^\\ell$ 依次在相邻位置 $(i-1,i),\\ldots,(1,2)$ 施加 $R^{(m)}$，再删除每个求和项的首字母。右面映射 $d_i^r$ 则依次在相邻位置 $(i,i+1),\\ldots,(n-1,n)$ 施加它，再删除每项的末字母。左面在 $i=1$、右面在 $i=n$ 时直接删除对应的字母。将这些映射按 $k$-线性延拓。当 $n\\ge1$ 时令 $\\partial_n=\\sum_{i=1}^n(-1)^i(d_i^\\ell-d_i^r)$，并令 $\\partial_0=0$。\n\n任取 $A,B\\subseteq X^{(m)}$，满足 $A\\cup B=X^{(m)}$，且对任意 $a\\in A$、$b\\in B$ 有 $a\\ge b$。令 $C_n^{(m,A,B)}$ 为所有可在某个 $0\\le j\\le n$ 处切分成 $A$ 中的前缀和 $B$ 中的后缀的字 $(a_1,\\ldots,a_n)$ 所张成的子模。这些子模连同限制后的微分构成子复形。\n\n对每个 $m$ 和每组这样的 $A,B$，短正合列\n\n$$\n0\\longrightarrow C_\\bullet^{(m,A,B)}\n\\longrightarrow C_\\bullet^m\n\\longrightarrow C_\\bullet^m/C_\\bullet^{(m,A,B)}\n\\longrightarrow 0\n$$\n\n是否在链复形层面分裂？等价地，包含映射 $\\iota$ 是否存在 $k$-线性链映射收缩 $p$，使每个次数上都有 $p_n\\iota_n=\\operatorname{id}$？",
+      "title": "Christiana 等人关于 HOMFLYPT 杨–巴克斯特 Künneth 子复形分裂的猜想 5.6"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-020427-3306-ChristianaHomflyptYangBaxterKunnethSplitting",
+  "review_scope": {
+    "boundary_cases": "Fin (n+1) includes both extreme cutoffs. At degree zero the empty word belongs to the block submodule and the differential is zero. For m = 0, the degree-zero inclusion is the identity and higher modules are zero.",
+    "correspondence": {
+      "conclusion": "For every such cover there is a graded family of linear retractions that commutes with the differential, equivalently a chain splitting of the short exact sequence.",
+      "correspondence": "Fin m gives the ordered alphabet, Finsupp modules give the free word modules and supported submodules, and the ambient boundary equation expresses chain commutation after subtype inclusion.",
+      "definitions": "The normalized operator of Definition 1.5 acts on adjacent letters, Definition 1.7 gives the faces by deleting at the two walls, and Definition 5.4 specifies the block words.",
+      "hypotheses": "The alphabet is ordered, the scalars are the ambient polynomial ring Z[y²] with t standing for y², and A and B cover the alphabet with b ≤ a for every cross pair.",
+      "reviewer": "site-review-oh0g1u1pMgkup610oLDLb0-KRyl-2oloZKj2-VQIxDo",
+      "scope": "The target is the positive universal assertion of Conjecture 5.6 over Z[y²]. Its homology-splitting consequence follows from a chain splitting, and the neighboring conjectures have separate source coordinates.",
+      "source_statement": "Conjecture 5.6 on p. 18 asks for the short exact sequence of the block inclusion and its quotient to split as chain complexes."
+    },
+    "dependencies": "The precubic construction supplies the chain complex, and Proposition 5.5(1) supplies closure of its block submodule under the boundary. The target represents its maps using the imports for polynomial coefficients and finite sums.",
+    "domains": "Alphabet sizes and chain degrees are natural numbers. Words in degree n are functions from Fin n to Fin m, and Polynomial ℤ is the ring Z[t] under t = y².",
+    "nonvacuity": "Each alphabet admits A equal to the full alphabet and B empty. The strictly ordered two-letter cover also satisfies both hypotheses and gives a proper block submodule in degree two.",
+    "preparer": "site-publication-9369ff53d51e4965c8692b44558a6c31a12e5153",
+    "reviewer": "site-review-oh0g1u1pMgkup610oLDLb0-KRyl-2oloZKj2-VQIxDo",
+    "source_sha256": "a09b7991a742efae3b65a3bb385858dd799b79cbd982188ef4d27414ad71e73a",
+    "target_digest": "7e7f786c766ff3446c0c57eb61373e9e7dec992e7dc737c90ad83059c2323d1a"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Anthony Christiana",
+      "Ben Clingenpeel",
+      "Huizheng Guo",
+      "Jinseok Oh",
+      "Józef H. Przytycki",
+      "Xiao Wang",
+      "Hongdae Yun"
+    ],
+    "locator": "arXiv:2502.20659v1, §5.1, p. 18, Conjecture 5.6. Definition 5.4 specifies the block words and Proposition 5.5(1) establishes the subcomplex.",
+    "path": "README.md",
+    "prior_credit": "The seven authors formulate the chain splitting as Conjecture 5.6 in the 2025 preprint. The TrureTuring declaration D5.S3.HomologicalAlgebra.HomflyptYangBaxterKunnethSplittingRefutation.result at 127a4c4469f9961df7d842b65d95551a569210a7 refutes the universal splitting over the polynomial ring using an ordered decomposition of a two-letter alphabet.",
+    "revision": "9369ff53d51e4965c8692b44558a6c31a12e5153",
+    "sha256": "a09b7991a742efae3b65a3bb385858dd799b79cbd982188ef4d27414ad71e73a"
+  },
+  "source_digest": "a09b7991a742efae3b65a3bb385858dd799b79cbd982188ef4d27414ad71e73a",
+  "sources": {
+    "README.md": {
+      "sha256": "a09b7991a742efae3b65a3bb385858dd799b79cbd982188ef4d27414ad71e73a"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Algebra.Polynomial.Coeff\nimport Mathlib.Algebra.BigOperators.Fin\n\nnoncomputable def HomflyptKunneth.normalizedR (m : ℕ) (a b : Fin m) : (Fin m × Fin m) →₀ Polynomial ℤ :=\n  if a ≥ b then Finsupp.single (b, a) 1\n  else Finsupp.single (a, b) (1-Polynomial.X) + Finsupp.single (b, a) Polynomial.X\n\nnoncomputable def HomflyptKunneth.leftMove {m n : ℕ} (w : (Fin (n+1) → Fin m)) (i : Fin (n+1)) :\n    (Fin n → Fin m) →₀ Polynomial ℤ :=\n  match i with\n  | ⟨0, _⟩ => Finsupp.single (Matrix.vecTail w) 1\n  | ⟨k+1, h⟩ =>\n      let j : Fin n := ⟨k, Nat.lt_of_succ_lt_succ h⟩\n      let jp : Fin (n+1) := j.castSucc\n      let jq : Fin (n+1) := j.succ\n      Finsupp.linearCombination (Polynomial ℤ) (fun ab =>\n        HomflyptKunneth.leftMove (Function.update (Function.update w j.castSucc ab.1) j.succ ab.2) j.castSucc)\n        (HomflyptKunneth.normalizedR m (w jp) (w jq))\n\nnoncomputable def HomflyptKunneth.rightMove {m n : ℕ} (w : (Fin (n+1) → Fin m)) (i : Fin (n+1)) :\n    (Fin n → Fin m) →₀ Polynomial ℤ :=\n  match i with\n  | ⟨0, _⟩ => Finsupp.single (fun j : Fin n => w j.castSucc) 1\n  | ⟨k+1, h⟩ =>\n      let j : Fin n := (⟨k, Nat.lt_of_succ_lt_succ h⟩ : Fin n).rev\n      let jp : Fin (n+1) := j.castSucc\n      let jq : Fin (n+1) := j.succ\n      let next : Fin (n+1) := ⟨k, by omega⟩\n      Finsupp.linearCombination (Polynomial ℤ) (fun ab =>\n        HomflyptKunneth.rightMove (Function.update (Function.update w j.castSucc ab.1) j.succ ab.2) next)\n        (HomflyptKunneth.normalizedR m (w jp) (w jq))\n\n/-- The left face moves position i to the left wall and deletes the first letter. -/\nnoncomputable def HomflyptKunneth.leftFace (m n : ℕ) (i : Fin (n+1)) :\n    ((Fin (n+1) → Fin m) →₀ Polynomial ℤ) →ₗ[Polynomial ℤ] ((Fin n → Fin m) →₀ Polynomial ℤ) :=\n  Finsupp.linearCombination (Polynomial ℤ) (fun w => HomflyptKunneth.leftMove w i)\n\n/-- The right face moves position i to the right wall and deletes the last letter. -/\nnoncomputable def HomflyptKunneth.rightFace (m n : ℕ) (i : Fin (n+1)) :\n    ((Fin (n+1) → Fin m) →₀ Polynomial ℤ) →ₗ[Polynomial ℤ] ((Fin n → Fin m) →₀ Polynomial ℤ) :=\n  Finsupp.linearCombination (Polynomial ℤ) (fun w => HomflyptKunneth.rightMove w i.rev)\n\n/-- The alternating difference of the two faces, with the paper's one-based signs. -/\nnoncomputable def HomflyptKunneth.differential : (m n : ℕ) →\n    ((Fin n → Fin m) →₀ Polynomial ℤ) →ₗ[Polynomial ℤ] ((Fin (n-1) → Fin m) →₀ Polynomial ℤ)\n  | _, 0 => 0\n  | m, n+1 => ∑ i : Fin (n+1), ((-1 : Polynomial ℤ) ^ (i.val+1)) •\n      (HomflyptKunneth.leftFace m n i - HomflyptKunneth.rightFace m n i)\n\n/-- Definition 5.4 permits every cutoff, including an empty prefix or suffix. -/\ndef HomflyptKunneth.blockWord (m : ℕ) (A B : Finset (Fin m)) (n : ℕ) (w : Fin n → Fin m) : Prop :=\n  ∃ i : Fin (n+1), (∀ j : Fin n, j.val < i.val → w j ∈ A) ∧\n    (∀ j : Fin n, i.val ≤ j.val → w j ∈ B)\n\n/-- A linear retraction in every degree, commuting with the boundary after inclusion.\nThe second equality is the chain-map equality for the restricted differential, expressed\nin the ambient module through its injective subtype map. -/\ndef HomflyptKunneth.splits (m : ℕ) (A B : Finset (Fin m)) : Prop :=\n  ∃ p : ∀ n, ((Fin n → Fin m) →₀ Polynomial ℤ) →ₗ[Polynomial ℤ]\n      (Finsupp.supported (Polynomial ℤ) (Polynomial ℤ)\n        {w : Fin n → Fin m | HomflyptKunneth.blockWord m A B n w}),\n    (∀ n, (p n).comp\n      ((Finsupp.supported (Polynomial ℤ) (Polynomial ℤ)\n        {w : Fin n → Fin m | HomflyptKunneth.blockWord m A B n w})).subtype = LinearMap.id) ∧\n    (∀ n (c : (Fin (n+1) → Fin m) →₀ Polynomial ℤ),\n      (p n (HomflyptKunneth.differential m (n+1) c) : (Fin n → Fin m) →₀ Polynomial ℤ) =\n        HomflyptKunneth.differential m (n+1) (p (n+1) c : (Fin (n+1) → Fin m) →₀ Polynomial ℤ))\n\n/-- Christiana et al., arXiv:2502.20659v1, Conjecture 5.6. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (m : ℕ) (A B : Finset (Fin m)), A ∪ B = Finset.univ →\n    (∀ a ∈ A, ∀ b ∈ B, b ≤ a) → HomflyptKunneth.splits m A B\n",
+    "state": "preparing",
+    "target_digest": "7e7f786c766ff3446c0c57eb61373e9e7dec992e7dc737c90ad83059c2323d1a"
+  },
+  "target_id": "proposition"
+}
